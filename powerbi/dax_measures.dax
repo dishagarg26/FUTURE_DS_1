@@ -1,0 +1,83 @@
+// ============================================================================
+// Superstore Sales Analytics - Core DAX Measures & Calendar Table
+// Target Model: Cleaned star schema with Orders, People, Returns, DateTable
+// ============================================================================
+
+// 1. Dedicated Calendar Table (Calculated Table)
+DateTable =
+ADDCOLUMNS(
+    CALENDAR(MIN(Orders[Order Date]), MAX(Orders[Order Date])),
+    "Year", YEAR([Date]),
+    "Quarter", "Q" & FORMAT([Date], "Q"),
+    "MonthNumber", MONTH([Date]),
+    "MonthName", FORMAT([Date], "MMMM"),
+    "MonthShort", FORMAT([Date], "MMM"),
+    "YearMonth", FORMAT([Date], "YYYY-MM"),
+    "YearMonthSort", YEAR([Date]) * 100 + MONTH([Date])
+)
+
+// 2. Core KPI Measures (replaces implicit aggregations)
+Total Sales =
+SUM(Orders[Sales])
+
+Total Profit =
+SUM(Orders[Profit])
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Total Quantity =
+SUM(Orders[Quantity])
+
+Order Count =
+DISTINCTCOUNT(Orders[Order ID])
+
+Line Item Count =
+COUNTROWS(Orders)
+
+Avg Order Value =
+DIVIDE([Total Sales], [Order Count], 0)
+
+Avg Discount % =
+AVERAGE(Orders[Discount])
+
+// 3. Returns & Profitability Risk Measures
+Returned Order Count =
+CALCULATE(
+    DISTINCTCOUNT(Orders[Order ID]),
+    Returns[Returned] = "Yes"
+)
+
+Return Rate % =
+DIVIDE([Returned Order Count], [Order Count], 0)
+
+Unprofitable Line Items =
+CALCULATE(
+    COUNTROWS(Orders),
+    Orders[Profit] < 0
+)
+
+Unprofitable Loss Amount =
+CALCULATE(
+    SUM(Orders[Profit]),
+    Orders[Profit] < 0
+)
+
+High Discount Profit =
+CALCULATE(
+    SUM(Orders[Profit]),
+    Orders[Discount] > 0.20
+)
+
+// 4. Time Intelligence
+Sales PY =
+CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DateTable[Date]))
+
+Sales YoY Growth % =
+DIVIDE([Total Sales] - [Sales PY], [Sales PY], BLANK())
+
+Profit PY =
+CALCULATE([Total Profit], SAMEPERIODLASTYEAR(DateTable[Date]))
+
+Profit YoY Growth % =
+DIVIDE([Total Profit] - [Profit PY], [Profit PY], BLANK())

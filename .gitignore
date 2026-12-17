@@ -1,0 +1,7 @@
+# Extracted raw workbook (already archived in salesdata.zip)
+data/raw/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

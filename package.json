@@ -1,0 +1,12 @@
+{
+  "name": "future-ds-1-superstore-analytics",
+  "version": "1.0.0",
+  "description": "Superstore e-commerce sales analytics, Power BI remediation kit, and interactive forecasting dashboard.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/test_project.js",
+    "prepare-data": "powershell -ExecutionPolicy Bypass -File scripts/prepare_data.ps1"
+  },
+  "license": "MIT"
+}

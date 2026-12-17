@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superstore E-Commerce Sales Analytics &amp; Forecasting Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Superstore Sales Analytics &amp; Forecasting Dashboard</h1>
+      <p class="subtitle">Interactive E-Commerce Performance, Discount Risk &amp; 6-Month Seasonal Forecast</p>
+    </div>
+    <div class="topbar-meta">
+      <span class="badge" id="dateRangeBadge">Loading dataset...</span>
+      <span class="badge" id="rowCountBadge">0 line items</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Slicers -->
+    <section class="filters-bar" aria-label="Dashboard Filters">
+      <div class="filter-group">
+        <label for="filterYear">Year</label>
+        <select id="filterYear"><option value="ALL">All Years</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterRegion">Region</label>
+        <select id="filterRegion"><option value="ALL">All Regions</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory"><option value="ALL">All Categories</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterSegment">Segment</label>
+        <select id="filterSegment"><option value="ALL">All Segments</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterShip">Ship Mode</label>
+        <select id="filterShip"><option value="ALL">All Ship Modes</option></select>
+      </div>
+      <div>
+        <button id="resetFilters" class="btn-reset" type="button">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Key Performance Indicators">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Sales</div>
+        <div class="kpi-value" id="kpiSales">--</div>
+        <div class="kpi-sub" id="kpiAov">Avg Order Value: --</div>
+      </div>
+      <div class="kpi-card positive">
+        <div class="kpi-label">Total Profit</div>
+        <div class="kpi-value" id="kpiProfit">--</div>
+        <div class="kpi-sub" id="kpiMargin">Profit Margin: --</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Distinct Orders</div>
+        <div class="kpi-value" id="kpiOrders">--</div>
+        <div class="kpi-sub" id="kpiQty">Units Sold: --</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="kpi-label">Avg Discount</div>
+        <div class="kpi-value" id="kpiDiscount">--</div>
+        <div class="kpi-sub" id="kpiHighDisc">High (&gt;20%) Profit: --</div>
+      </div>
+      <div class="kpi-card negative">
+        <div class="kpi-label">Return Rate</div>
+        <div class="kpi-value" id="kpiReturnRate">--</div>
+        <div class="kpi-sub" id="kpiReturnedOrders">Returned Orders: --</div>
+      </div>
+    </section>
+
+    <!-- Executive Insights -->
+    <section class="insights-panel">
+      <h2>Executive Business Insights (Current Filter Selection)</h2>
+      <ul class="insights-list" id="insightsList"></ul>
+    </section>
+
+    <!-- Trend + Forecast & Category Breakdown -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Monthly Sales &amp; Profit Trend + 6-Month Forecast</h3>
+            <div class="card-subtitle">Continuous Year-Month series with linear-seasonal decomposition forecast</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#0f4c81"></span>Sales</span>
+            <span class="legend-item"><span class="swatch" style="background:#059669"></span>Profit</span>
+            <span class="legend-item"><span class="swatch" style="background:#0ea5e9"></span>Sales Forecast (6M)</span>
+          </div>
+        </div>
+        <div class="chart-box" id="trendChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Category &amp; Discount Tier Performance</h3>
+            <div class="card-subtitle">Margin quality across product categories &amp; discounting bands</div>
+          </div>
+        </div>
+        <div id="categoryTableWrap"></div>
+        <div style="height:14px"></div>
+        <div id="discountTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- Sub-Category Profitability & Regional Managers -->
+    <section class="grid-equal">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Sub-Category Sales &amp; Profit</h3>
+            <div class="card-subtitle">Sorted by Total Profit (exposes loss-making sub-categories)</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#059669"></span>Profit &ge; 0</span>
+            <span class="legend-item"><span class="swatch" style="background:#dc2626"></span>Profit &lt; 0</span>
+          </div>
+        </div>
+        <div class="chart-box" id="subCategoryChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Regional Performance &amp; Top/Bottom States</h3>
+            <div class="card-subtitle">Integrates People (Regional Managers) &amp; Returns datasets</div>
+          </div>
+        </div>
+        <div id="regionTableWrap"></div>
+        <div style="height:14px"></div>
+        <div id="stateTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- Top / Bottom Products -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Product Performance Leaderboard</h3>
+          <div class="card-subtitle">Granular SKU/product-level revenue and profitability</div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="topSales" type="button">Top 10 by Sales</button>
+          <button class="tab-btn" data-tab="topProfit" type="button">Top 10 by Profit</button>
+          <button class="tab-btn" data-tab="bottomProfit" type="button">Bottom 10 by Profit</button>
+        </div>
+      </div>
+      <div id="productTableWrap"></div>
+    </section>
+
+    <footer>
+      Data source: <code>salesdata.zip/superstore.xls</code> (Orders, People, Returns) &bull; Prepared via <code>scripts/prepare_data.ps1</code>
+    </footer>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

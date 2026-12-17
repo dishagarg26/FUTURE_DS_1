@@ -1,0 +1,33 @@
+{
+    "generated_at":  "2026-12-17T20:45:41+05:30",
+    "source_file":  "salesdata.zip/superstore.xls",
+    "date_range":  {
+                       "min":  "2011-01-04",
+                       "max":  "2014-12-31"
+                   },
+    "row_counts":  {
+                       "returns":  296,
+                       "orders":  9994,
+                       "people":  4
+                   },
+    "kpis":  {
+                 "return_rate_pct":  5.91,
+                 "high_discount_rows":  1393,
+                 "profit_margin_pct":  12.47,
+                 "unprofitable_loss":  -156131.29,
+                 "returned_orders":  296,
+                 "distinct_orders":  5009,
+                 "total_quantity":  37873,
+                 "unprofitable_rows":  1871,
+                 "high_discount_net_profit":  -135376.06,
+                 "avg_discount_pct":  15.62,
+                 "total_profit":  286397.02,
+                 "total_sales":  2297200.86
+             },
+    "regional_managers":  {
+                              "South":  "Cassandra Brandow",
+                              "West":  "Anna Andreadi",
+                              "Central":  "Kelly Williams",
+                              "East":  "Chuck Magee"
+                          }
+}
